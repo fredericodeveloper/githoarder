@@ -1,0 +1,72 @@
+{% extends "auth_base.html" %}
+
+{% block title %}Create account · GitHoarder{% endblock %}
+
+{% block content %}
+<div class="rounded-2xl border border-neutral-200 bg-white p-8 shadow-xl shadow-neutral-900/5 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-black/40">
+    {% if registration_open %}
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Create the admin account</h1>
+    <p class="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        You are creating the first user, which becomes the administrator. Once it exists, registration is
+        closed and further accounts must be created by an admin.
+    </p>
+
+    <form method="post" action="/register" class="mt-6 space-y-5">
+        <div>
+            <label for="username" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Username</label>
+            <div class="relative">
+                {{ <ic.user class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                <input id="username" name="username" type="text" required autofocus autocomplete="username" placeholder="Your username"
+                       pattern="[a-z0-9_-]{3,32}" title="3-32 characters: lowercase letters, digits, underscores or hyphens"
+                       class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+            </div>
+        </div>
+        <div x-data="{ show: false }">
+            <label for="password" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Password</label>
+            <div class="relative">
+                {{ <ic.lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                <input id="password" name="password" type="password" :type="show ? 'text' : 'password'" required minlength="8"
+                       autocomplete="new-password" placeholder="Your password"
+                       class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                <button type="button" @click="show = !show" :title="show ? 'Hide password' : 'Show password'"
+                        :aria-label="show ? 'Hide password' : 'Show password'"
+                        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300">
+                    <span x-show="!show" class="contents">{{ <ic.eye class="h-4 w-4" /> }}</span>
+                    <span x-cloak x-show="show" class="contents">{{ <ic.eye_off class="h-4 w-4" /> }}</span>
+                </button>
+            </div>
+            <p class="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">At least 8 characters.</p>
+        </div>
+        <div x-data="{ show: false }">
+            <label for="password_confirm" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Confirm password</label>
+            <div class="relative">
+                {{ <ic.lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                <input id="password_confirm" name="password_confirm" type="password" :type="show ? 'text' : 'password'" required minlength="8"
+                       autocomplete="new-password" placeholder="Repeat your password"
+                       class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                <button type="button" @click="show = !show" :title="show ? 'Hide password' : 'Show password'"
+                        :aria-label="show ? 'Hide password' : 'Show password'"
+                        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300">
+                    <span x-show="!show" class="contents">{{ <ic.eye class="h-4 w-4" /> }}</span>
+                    <span x-cloak x-show="show" class="contents">{{ <ic.eye_off class="h-4 w-4" /> }}</span>
+                </button>
+            </div>
+        </div>
+        <button type="submit"
+                class="block mt-8 w-full rounded-lg btn-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2">
+            Create admin account
+        </button>
+    </form>
+    {% else %}
+    <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Registration closed</h1>
+    <p class="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        The first account has already been created, so public registration is disabled. Ask an
+        administrator to create your account.
+    </p>
+    <a href="/login"
+       class="mt-6 inline-flex w-full items-center justify-center rounded-lg btn-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-colors">
+        Go to log in
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

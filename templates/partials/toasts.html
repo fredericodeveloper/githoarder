@@ -1,0 +1,37 @@
+{# Flash toast behaviour, included by both layouts near </body>:
+   - fade toasts in on load and dismiss them (or on click) a few seconds later
+   - strip the message params from the URL, so a reload never shows a stale
+     message again (they used to live in ?msg= / ?error= forever) #}
+<script>
+    (function () {
+        if (window.history && history.replaceState) {
+            var url = new URL(location.href);
+            if (url.searchParams.has("msg") || url.searchParams.has("error")) {
+                url.searchParams.delete("msg");
+                url.searchParams.delete("error");
+                history.replaceState(null, "", url.pathname + url.search + url.hash);
+            }
+        }
+        var toasts = document.querySelectorAll("[data-flash-toast]");
+        function dismiss(t) {
+            t.classList.add("opacity-0", "-translate-y-2");
+            setTimeout(function () {
+                t.remove();
+            }, 500);
+        }
+        toasts.forEach(function (t) {
+            t.addEventListener("click", function () {
+                dismiss(t);
+            });
+            setTimeout(function () {
+                dismiss(t);
+            }, 5000);
+        });
+        // Fade in from the hidden state on the next frame.
+        requestAnimationFrame(function () {
+            toasts.forEach(function (t) {
+                t.classList.remove("opacity-0", "-translate-y-2");
+            });
+        });
+    })();
+</script>

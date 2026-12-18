@@ -1,0 +1,16 @@
+.git
+.github
+target
+data
+backups
+githoarder-data
+githoarder-backups
+node_modules
+.bun
+.bun-cache
+frontend
+package.json
+bun.lock
+scripts
+screenshots
+*.md

@@ -1,0 +1,6 @@
+{# Status chip for a repo row; shared by the dashboard table and its mobile
+   cards. Context: repo. #}
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium {{ repo.status_class }}">
+    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+    {{ repo.status_label }}
+</span>

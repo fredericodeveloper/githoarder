@@ -1,0 +1,9 @@
+services:
+  githoarder:
+    image: ghcr.io/fredericodeveloper/githoarder:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data:Z
+      - ./backups:/backups:Z
+    restart: unless-stopped

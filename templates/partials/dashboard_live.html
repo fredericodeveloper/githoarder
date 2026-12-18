@@ -1,0 +1,172 @@
+{# Live-rendered fragment: dashboard page header + repository list. Rendered
+   by the websocket handler (web::ws_status) and swapped into #live-dashboard
+   whenever repo state changes. Context: repos, repo_count. #}
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Repositories</h1>
+            <span class="inline-flex min-w-[1.75rem] items-center justify-center rounded-full bg-blue-50 px-2.5 py-1 text-sm font-semibold text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:ring-blue-800"
+                  title="Repositories you are scanning and backing up">
+                {{ repo_count }}
+            </span>
+        </div>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+            Mirrored on a schedule, with an automatic bundle backup whenever a force-push is detected.
+        </p>
+    </div>
+    <button type="button" @click="showAdd = !showAdd"
+            class="inline-flex items-center gap-2 rounded-lg btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2">
+        {{ <ic.plus class="h-4 w-4" /> }}
+        Add repository
+    </button>
+</div>
+
+{# Repository list #}
+{% if repos %}
+<div class="hidden md:block overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-800/30">
+                <tr>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Repository</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Status</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Branch</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Interval</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Last sync</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Backups</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800">
+                {% for repo in repos %}
+                <tr class="transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40">
+                    <td class="px-4 py-3.5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                                {{ repo.initial }}
+                            </span>
+                            <div class="min-w-0">
+                                <a href="/repos/{{ repo.id }}"
+                                   class="block truncate font-semibold text-neutral-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400">{{ repo.name }}</a>
+                                <div class="max-w-[260px] truncate text-xs text-neutral-400 dark:text-neutral-500" title="{{ repo.url }}">{{ repo.url }}</div>
+                                {% if repo.status == "error" and repo.last_error %}
+                                <div class="mt-0.5 max-w-[260px] truncate text-xs text-red-500" title="{{ repo.last_error }}">{{ repo.last_error }}</div>
+                                {% endif %}
+                                {% if repo.progress %}
+                                <div class="mt-1.5 flex max-w-[260px] items-center gap-2" title="{{ repo.progress.lines | first }}">
+                                    <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                                        <div class="h-full rounded-full bg-blue-500 transition-[width] duration-300" style="width: {{ repo.progress.pct }}%"></div>
+                                    </div>
+                                    <span class="whitespace-nowrap text-[10px] font-semibold tabular-nums text-blue-600 dark:text-blue-400">{{ repo.progress.pct }}%</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        {% include "partials/repo_status_chip.html" %}
+                    </td>
+                    <td class="px-4 py-3.5">
+                        {% include "partials/repo_branch_chip.html" %}
+                    </td>
+                    <td class="whitespace-nowrap px-4 py-3.5 text-neutral-500 dark:text-neutral-400">{{ repo.interval_display }}</td>
+                    <td class="whitespace-nowrap px-4 py-3.5 text-neutral-500 dark:text-neutral-400">{{ repo.last_sync_display }}</td>
+                    <td class="px-4 py-3.5">
+                        {% if repo.has_backup %}
+                        <a href="/repos/{{ repo.id }}"
+                           class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200 transition hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-400 dark:ring-amber-900 dark:hover:bg-amber-950"
+                           title="View and download backups">
+                            {{ <ic.package class="h-3.5 w-3.5" /> }}
+                            {{ repo.backup_count }}
+                        </a>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="flex items-center justify-end gap-1">
+                            <form method="post" action="/repos/{{ repo.id }}/sync">
+                                <button type="submit" title="Sync now"
+                                        class="rounded-lg p-2 text-neutral-400 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400">
+                                    {{ <ic.rotate_cw class="h-4 w-4" /> }}
+                                </button>
+                            </form>
+                            <a href="/repos/{{ repo.id }}/archive" title="Download zip"
+                               class="rounded-lg p-2 text-neutral-400 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400">
+                                {{ <ic.download class="h-4 w-4" /> }}
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{# Stacked cards on small screens, where the table would need horizontal scrolling. #}
+<div class="space-y-3 md:hidden">
+    {% for repo in repos %}
+    <div class="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                    {{ repo.initial }}
+                </span>
+                <div class="min-w-0">
+                    <a href="/repos/{{ repo.id }}"
+                       class="block truncate font-semibold text-neutral-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400">{{ repo.name }}</a>
+                    <div class="truncate text-xs text-neutral-400 dark:text-neutral-500" title="{{ repo.url }}">{{ repo.url }}</div>
+                </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
+                <form method="post" action="/repos/{{ repo.id }}/sync">
+                    <button type="submit" title="Sync now"
+                            class="rounded-lg p-2 text-neutral-400 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400">
+                        {{ <ic.rotate_cw class="h-4 w-4" /> }}
+                    </button>
+                </form>
+                <a href="/repos/{{ repo.id }}/archive" title="Download zip"
+                   class="rounded-lg p-2 text-neutral-400 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400">
+                    {{ <ic.download class="h-4 w-4" /> }}
+                </a>
+            </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+            {% include "partials/repo_status_chip.html" %}
+            {% include "partials/repo_branch_chip.html" %}
+            {% if repo.has_backup %}
+            <a href="/repos/{{ repo.id }}"
+               class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200 transition hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-400 dark:ring-amber-900 dark:hover:bg-amber-950"
+               title="View and download backups">
+                {{ <ic.package class="h-3.5 w-3.5" /> }}
+                {{ repo.backup_count }}
+            </a>
+            {% endif %}
+        </div>
+        <div class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Last sync: {{ repo.last_sync_display }}</div>
+        {% if repo.progress %}
+        <div class="mt-2.5 flex items-center gap-2" title="{{ repo.progress.lines | first }}">
+            <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                <div class="h-full rounded-full bg-blue-500 transition-[width] duration-300" style="width: {{ repo.progress.pct }}%"></div>
+            </div>
+            <span class="whitespace-nowrap text-[10px] font-semibold tabular-nums text-blue-600 dark:text-blue-400">{{ repo.progress.pct }}%</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center dark:border-neutral-700 dark:bg-neutral-900">
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-500 dark:bg-blue-950 dark:text-blue-400">
+        {{ <ic.package class="h-6 w-6" /> }}
+    </div>
+    <p class="mt-4 text-base font-semibold text-neutral-900 dark:text-white">No repositories yet</p>
+    <p class="mx-auto mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
+        Add a repository to start mirroring it and automatically backing up any force-pushes.
+    </p>
+    <button type="button" @click="showAdd = true"
+            class="mt-5 inline-flex items-center gap-2 rounded-lg btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors">
+        {{ <ic.plus class="h-4 w-4" /> }}
+        Add your first repository
+    </button>
+</div>
+{% endif %}

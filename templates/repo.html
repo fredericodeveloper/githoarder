@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ repo.name }} · GitHoarder{% endblock %}
+
+{% block content %}
+<div>
+    {# Back link #}
+    <a href="/"
+       class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
+        {{ <ic.arrow_right class="h-4 w-4 rotate-180" /> }}
+        All repositories
+    </a>
+
+    {# Summary card + backups live-update over the websocket (see base.html). #}
+    <div id="live-repo" data-live-view="repo" data-live-id="{{ repo.id }}">
+        {% include "partials/repo_live.html" %}
+    </div>
+</div>
+{% endblock %}

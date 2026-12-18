@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{
+        dark: document.documentElement.classList.contains('dark'),
+        toggleTheme() {
+            this.dark = !this.dark;
+            document.documentElement.classList.toggle('dark', this.dark);
+            localStorage.theme = this.dark ? 'dark' : 'light';
+        }
+    }">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GitHoarder{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var theme = localStorage.theme;
+            var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (theme === "dark" || (!theme && prefersDark)) {
+                document.documentElement.classList.add("dark");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/app.css">
+    <script defer src="/static/alpine.js"></script>
+</head>
+<body class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <header class="sticky top-0 z-40 border-b border-neutral-200/70 bg-white/85 backdrop-blur-md dark:border-neutral-800/70 dark:bg-neutral-950/85">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            <a href="/" class="flex shrink-0 items-center gap-2.5">
+                {{ <ic.logo class="h-8 w-8" /> }}
+                <span class="text-[15px] font-bold tracking-tight text-neutral-900 dark:text-white">GitHoarder</span>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <button type="button" @click="toggleTheme" title="Toggle theme"
+                        class="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white">
+                    {{ <ic.sun class="hidden h-5 w-5 dark:block" /> }}
+                    {{ <ic.moon class="h-5 w-5 dark:hidden" /> }}
+                </button>
+
+                {% if user.authenticated %}
+                <div class="ml-1 flex items-center border-l border-neutral-200 pl-3 dark:border-neutral-800">
+                    <a href="/settings/account" title="Account settings"
+                       class="flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800 {% if active == "settings" %}bg-neutral-100 dark:bg-neutral-800{% endif %}">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">{{ user.initial }}</span>
+                        <span class="hidden text-sm font-medium text-neutral-700 dark:text-neutral-200 sm:inline">{{ user.username }}</span>
+                        {% if user.is_admin %}
+                        <span class="hidden rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-600 ring-1 ring-inset ring-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:ring-blue-800 sm:inline">Admin</span>
+                        {% endif %}
+                    </a>
+                </div>
+                {% else %}
+                <a href="/login"
+                   class="rounded-lg btn-primary px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors">
+                    Log in
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        {% include "alerts.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+        <div class="border-t border-neutral-200 pt-6 text-center text-xs text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
+            <a href="https://github.com/fredericodeveloper/githoarder" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-600 dark:hover:text-neutral-300">
+                {{ <ic.github class="h-3.5 w-3.5" /> }}
+                fredericodeveloper/githoarder
+            </a>
+        </div>
+    </footer>
+
+    {% if user.authenticated %}
+    <script>
+        // Live status updates: the server pushes a freshly rendered HTML
+        // fragment for the page's [data-live-view] region whenever repo state
+        // changes (sync finished, periodic refresh). Rendering stays server-side;
+        // the client only swaps the region's markup.
+        (function () {
+            var target = document.querySelector("[data-live-view]");
+            if (!target || typeof WebSocket === "undefined") return;
+            var params = new URLSearchParams({ view: target.getAttribute("data-live-view") });
+            var id = target.getAttribute("data-live-id");
+            if (id) params.set("id", id);
+            var url =
+                (location.protocol === "https:" ? "wss://" : "ws://") +
+                location.host +
+                "/ws?" +
+                params.toString();
+            var retry = 1000;
+            function connect() {
+                var ws = new WebSocket(url);
+                ws.onmessage = function (event) {
+                    if (typeof event.data === "string" && event.data) {
+                        target.innerHTML = event.data;
+                    }
+                };
+                ws.onopen = function () { retry = 1000; };
+                ws.onclose = function () {
+                    setTimeout(connect, retry);
+                    retry = Math.min(retry * 2, 15000);
+                };
+            }
+            connect();
+        })();
+    </script>
+    {% endif %}
+    {% include "partials/toasts.html" %}
+</body>
+</html>

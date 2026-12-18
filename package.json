@@ -1,0 +1,15 @@
+{
+  "name": "githoarder-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -i ./frontend/input.css -o ./static/app.css --minify",
+    "build:js": "cp node_modules/alpinejs/dist/cdn.min.js ./static/alpine.js",
+    "build": "bun run build:css && bun run build:js"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "alpinejs": "^3.14.9",
+    "tailwindcss": "^4.1.0"
+  }
+}

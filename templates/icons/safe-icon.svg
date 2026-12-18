@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28374a"/>
+      <stop offset="1" stop-color="#151e2a"/>
+    </linearGradient>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="220">
+      <stop offset="0" stop-color="#ffc258"/>
+      <stop offset="1" stop-color="#f28c00"/>
+    </linearGradient>
+  </defs>
+  <filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/></filter><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#tile)"/>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+  <g filter="url(#ds)" fill="none" stroke="url(#amber)" stroke-width="24" stroke-linecap="round">
+    <path d="M88 64 V 192"/>
+    <path d="M88 150 C 88 102 168 124 168 82"/>
+  </g>
+  <circle cx="88" cy="60" r="23" fill="url(#amber)"/>
+  <circle cx="88" cy="196" r="23" fill="url(#amber)"/>
+  <circle cx="168" cy="78" r="23" fill="url(#amber)"/>
+</svg>

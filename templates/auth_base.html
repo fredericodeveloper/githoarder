@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{
+        dark: document.documentElement.classList.contains('dark'),
+        toggleTheme() {
+            this.dark = !this.dark;
+            document.documentElement.classList.toggle('dark', this.dark);
+            localStorage.theme = this.dark ? 'dark' : 'light';
+        }
+    }">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GitHoarder{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var theme = localStorage.theme;
+            var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (theme === "dark" || (!theme && prefersDark)) {
+                document.documentElement.classList.add("dark");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/app.css">
+    <script defer src="/static/alpine.js"></script>
+</head>
+<body class="min-h-screen bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <div class="relative flex min-h-screen flex-col overflow-hidden">
+        {# Floating theme toggle #}
+        <button type="button" @click="toggleTheme" title="Toggle theme"
+                class="absolute right-4 top-4 z-20 rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white sm:right-6 sm:top-6">
+            {{ <ic.sun class="hidden h-5 w-5 dark:block" /> }}
+            {{ <ic.moon class="h-5 w-5 dark:hidden" /> }}
+        </button>
+
+        <main class="relative flex flex-1 flex-col items-center justify-center px-4 py-16 sm:px-6">
+            <a href="/" class="mb-10 flex items-center gap-3">
+                {{ <ic.logo class="h-11 w-11" /> }}
+                <span class="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">GitHoarder</span>
+            </a>
+
+            <div class="w-full max-w-md">
+                {% include "alerts.html" %}
+                {% block content %}{% endblock %}
+            </div>
+
+            <p class="mt-10 max-w-sm text-center text-xs leading-relaxed text-neutral-400 dark:text-neutral-500">
+                <a href="https://github.com/fredericodeveloper/githoarder" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-1.5 transition-colors hover:text-neutral-600 dark:hover:text-neutral-300">
+                    {{ <ic.github class="h-3.5 w-3.5" /> }}
+                    fredericodeveloper/githoarder
+                </a>
+            </p>
+        </main>
+    </div>
+    {% include "partials/toasts.html" %}
+</body>
+</html>

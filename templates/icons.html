@@ -1,0 +1,81 @@
+{# Handwritten icon registry. NOT generated; edit directly.
+   Each component exposes an icon from icons/<name>.svg as {{ <ic.name class="..." /> }}.
+   The component supplies the `class` parameter, which the included SVG file
+   reads via {{ class }} (Tera includes inherit the parent context).
+   To add an icon:
+     1. drop a plain SVG into templates/icons/ with class="{{ class }}" on the root <svg>
+     2. add its include_str! line to ICON_TEMPLATES in src/main.rs
+     3. add a component here pointing at the file
+   Exception: the brand mark (icons/safe-icon.svg) is used by both the header
+   and the favicon; it has no class hook, so ic.logo wraps it in a span that
+   applies the sizing classes.
+   This file must be registered in Tera after the icon files and before callers. #}
+{% component ic.logo(class: string = "h-4 w-4") -%}
+<span class="{{ class }} inline-block align-middle [&>svg]:block [&>svg]:h-full [&>svg]:w-full">{% include "icons/safe-icon.svg" %}</span>
+{%- endcomponent ic.logo %}
+{% component ic.arrow_right(class: string = "h-4 w-4") -%}
+{% include "icons/arrow-right.svg" %}
+{%- endcomponent ic.arrow_right %}
+{% component ic.circle_alert(class: string = "h-4 w-4") -%}
+{% include "icons/circle-alert.svg" %}
+{%- endcomponent ic.circle_alert %}
+{% component ic.circle_check(class: string = "h-4 w-4") -%}
+{% include "icons/circle-check.svg" %}
+{%- endcomponent ic.circle_check %}
+{% component ic.download(class: string = "h-4 w-4") -%}
+{% include "icons/download.svg" %}
+{%- endcomponent ic.download %}
+{% component ic.eye_off(class: string = "h-4 w-4") -%}
+{% include "icons/eye-off.svg" %}
+{%- endcomponent ic.eye_off %}
+{% component ic.eye(class: string = "h-4 w-4") -%}
+{% include "icons/eye.svg" %}
+{%- endcomponent ic.eye %}
+{% component ic.git_branch(class: string = "h-4 w-4") -%}
+{% include "icons/git-branch.svg" %}
+{%- endcomponent ic.git_branch %}
+{% component ic.github(class: string = "h-4 w-4") -%}
+{% include "icons/github.svg" %}
+{%- endcomponent ic.github %}
+{% component ic.info(class: string = "h-4 w-4") -%}
+{% include "icons/info.svg" %}
+{%- endcomponent ic.info %}
+{% component ic.key(class: string = "h-4 w-4") -%}
+{% include "icons/key.svg" %}
+{%- endcomponent ic.key %}
+{% component ic.lock(class: string = "h-4 w-4") -%}
+{% include "icons/lock.svg" %}
+{%- endcomponent ic.lock %}
+{% component ic.log_out(class: string = "h-4 w-4") -%}
+{% include "icons/log-out.svg" %}
+{%- endcomponent ic.log_out %}
+{% component ic.moon(class: string = "h-4 w-4") -%}
+{% include "icons/moon.svg" %}
+{%- endcomponent ic.moon %}
+{% component ic.package(class: string = "h-4 w-4") -%}
+{% include "icons/package.svg" %}
+{%- endcomponent ic.package %}
+{% component ic.pencil(class: string = "h-4 w-4") -%}
+{% include "icons/pencil.svg" %}
+{%- endcomponent ic.pencil %}
+{% component ic.plus(class: string = "h-4 w-4") -%}
+{% include "icons/plus.svg" %}
+{%- endcomponent ic.plus %}
+{% component ic.rotate_cw(class: string = "h-4 w-4") -%}
+{% include "icons/rotate-cw.svg" %}
+{%- endcomponent ic.rotate_cw %}
+{% component ic.sun(class: string = "h-4 w-4") -%}
+{% include "icons/sun.svg" %}
+{%- endcomponent ic.sun %}
+{% component ic.trash_2(class: string = "h-4 w-4") -%}
+{% include "icons/trash-2.svg" %}
+{%- endcomponent ic.trash_2 %}
+{% component ic.users(class: string = "h-4 w-4") -%}
+{% include "icons/users.svg" %}
+{%- endcomponent ic.users %}
+{% component ic.user(class: string = "h-4 w-4") -%}
+{% include "icons/user.svg" %}
+{%- endcomponent ic.user %}
+{% component ic.x(class: string = "h-4 w-4") -%}
+{% include "icons/x.svg" %}
+{%- endcomponent ic.x %}

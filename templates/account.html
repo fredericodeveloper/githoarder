@@ -1,0 +1,121 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Account · GitHoarder{% endblock %}
+
+{% block settings_content %}
+<div class="space-y-6">
+    {# Page header #}
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">Account</h1>
+        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Profile, password and account management.</p>
+    </div>
+
+    {# Profile #}
+    <div class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-xl font-bold text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">{{ user.initial }}</span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-semibold text-neutral-900 dark:text-white">{{ user.username }}</span>
+                        {% if user.is_admin %}
+                        <span class="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-600 ring-1 ring-inset ring-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:ring-blue-800">Admin</span>
+                        {% endif %}
+                    </div>
+                    <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">Member since {{ user_created }}</p>
+                </div>
+            </div>
+            <form method="post" action="/logout">
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 shadow-sm transition-colors hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-neutral-600 dark:hover:bg-neutral-700 dark:hover:text-white">
+                    {{ <ic.log_out class="h-4 w-4" /> }}
+                    Log out
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {# Change password #}
+    <div class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <h2 class="text-base font-semibold text-neutral-900 dark:text-white">Change password</h2>
+        <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">At least 8 characters. You stay signed in on this device.</p>
+        <form method="post" action="/settings/account/password" class="mt-5 space-y-4">
+            <div x-data="{ show: false }">
+                <label for="current-password" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Current password</label>
+                <div class="relative">
+                    {{ <ic.lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                    <input id="current-password" name="current_password" type="password" :type="show ? 'text' : 'password'" required
+                           autocomplete="current-password" placeholder="Your current password"
+                           class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                    <button type="button" @click="show = !show" :title="show ? 'Hide password' : 'Show password'"
+                            :aria-label="show ? 'Hide password' : 'Show password'"
+                            class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300">
+                        <span x-show="!show" class="contents">{{ <ic.eye class="h-4 w-4" /> }}</span>
+                        <span x-cloak x-show="show" class="contents">{{ <ic.eye_off class="h-4 w-4" /> }}</span>
+                    </button>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div x-data="{ show: false }">
+                    <label for="new-password" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">New password</label>
+                    <div class="relative">
+                        {{ <ic.lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                        <input id="new-password" name="new_password" type="password" :type="show ? 'text' : 'password'" required minlength="8"
+                               autocomplete="new-password" placeholder="Your new password"
+                               class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                        <button type="button" @click="show = !show" :title="show ? 'Hide password' : 'Show password'"
+                                :aria-label="show ? 'Hide password' : 'Show password'"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300">
+                            <span x-show="!show" class="contents">{{ <ic.eye class="h-4 w-4" /> }}</span>
+                            <span x-cloak x-show="show" class="contents">{{ <ic.eye_off class="h-4 w-4" /> }}</span>
+                        </button>
+                    </div>
+                </div>
+                <div x-data="{ show: false }">
+                    <label for="new-password-confirm" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Confirm new password</label>
+                    <div class="relative">
+                        {{ <ic.lock class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" /> }}
+                        <input id="new-password-confirm" name="new_password_confirm" type="password" :type="show ? 'text' : 'password'" required minlength="8"
+                               autocomplete="new-password" placeholder="Repeat your new password"
+                               class="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                        <button type="button" @click="show = !show" :title="show ? 'Hide password' : 'Show password'"
+                                :aria-label="show ? 'Hide password' : 'Show password'"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300">
+                            <span x-show="!show" class="contents">{{ <ic.eye class="h-4 w-4" /> }}</span>
+                            <span x-cloak x-show="show" class="contents">{{ <ic.eye_off class="h-4 w-4" /> }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end pt-1">
+                <button type="submit"
+                        class="inline-flex items-center justify-center rounded-lg btn-primary px-4 py-2 text-sm font-semibold text-white shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2">
+                    Update password
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {# Danger zone: same chrome as the sibling cards; red lives only in the
+       heading and the button (no red border, no tinted fill). #}
+    <div class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+                <h2 class="text-base font-semibold text-red-600 dark:text-red-400">Delete account</h2>
+                <p class="mt-1 max-w-prose text-xs text-neutral-500 dark:text-neutral-400">
+                    This permanently deletes your account, every tracked repository, its local clones and all
+                    backup bundles. This cannot be undone.
+                </p>
+            </div>
+            <form method="post" action="/settings/account/delete"
+                  onsubmit="return confirm('Delete your account, all repositories and all backups? This cannot be undone.')">
+                <button type="submit"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-600 shadow-sm transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40 dark:border-red-800/70 dark:bg-transparent dark:text-red-400 dark:hover:border-red-600 dark:hover:bg-red-600 dark:hover:text-white">
+                    {{ <ic.trash_2 class="h-4 w-4" /> }}
+                    Delete account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Branch scope chip / branch name for a repo row; shared by the dashboard
+   table and its mobile cards. Context: repo. #}
+{% if repo.branch_scope == "all" %}
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+      title="Every branch is mirrored and protected against force-pushes">
+    {{ <ic.git_branch class="h-3 w-3" /> }}
+    All branches
+</span>
+{% elif repo.branch_display %}
+<code class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">{{ repo.branch_display }}</code>
+{% endif %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl">
+    <div class="grid gap-8 lg:grid-cols-[220px_1fr] lg:items-start">
+        {# Settings sidebar #}
+        <nav class="lg:sticky lg:top-24">
+            <div class="flex flex-wrap items-center gap-1 lg:flex-col lg:items-stretch">
+                <a href="/settings/account"
+                   class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors {% if settings_active == "account" %}bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white{% endif %}">
+                    {{ <ic.user class="h-4 w-4" /> }}
+                    Account
+                </a>
+                <a href="/settings/credentials"
+                   class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors {% if settings_active == "credentials" %}bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white{% endif %}">
+                    {{ <ic.key class="h-4 w-4" /> }}
+                    Credentials
+                </a>
+                {% if user.is_admin %}
+                <p class="mb-1 mt-4 w-full px-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 lg:mt-6">Admin</p>
+                <a href="/settings/users"
+                   class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors {% if settings_active == "users" %}bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white{% else %}text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white{% endif %}">
+                    {{ <ic.users class="h-4 w-4" /> }}
+                    Users
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <div class="min-w-0">
+            {% block settings_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

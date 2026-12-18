@@ -1,0 +1,22 @@
+# Rust build output
+/target
+
+# Frontend tooling (bun)
+/node_modules
+/.bun/
+/.bun-cache/
+
+# Runtime data: SQLite database, local clones, WAL/SHM sidecars
+/data
+
+# Force-push bundle backups (potentially large, must not be committed)
+/backups
+
+# Docker compose bind mounts (SQLite database, clones, bundles)
+/githoarder-data
+/githoarder-backups
+
+# Note: static/app.css and static/alpine.js are intentionally NOT ignored.
+# They are built with `bun run build` and embedded into the binary via
+# include_str!, so they should be committed to keep `cargo build`
+# self-contained. Re-run `bun run build` after editing templates/styles.

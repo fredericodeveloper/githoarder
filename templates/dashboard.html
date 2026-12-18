@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · GitHoarder{% endblock %}
+
+{% block content %}
+<div x-data="{ showAdd: false }"
+     x-effect="document.body.style.overflow = showAdd ? 'hidden' : ''">
+    {# Header + repository list live-update over the websocket (see base.html);
+       the modal below stays outside the swap target so its state survives pushes. #}
+    <div id="live-dashboard" data-live-view="dashboard">
+        {% include "partials/dashboard_live.html" %}
+    </div>
+
+    {# Add-repository modal #}
+    <div x-cloak x-show="showAdd"
+         x-transition:enter="transition ease-out duration-150"
+         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-100"
+         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         @keydown.escape.window="showAdd = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         role="dialog" aria-modal="true" aria-labelledby="add-repo-title">
+        <div class="absolute inset-0 bg-neutral-950/60 backdrop-blur-sm" @click="showAdd = false"></div>
+        <div x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative w-full max-w-lg rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 id="add-repo-title" class="text-base font-semibold text-neutral-900 dark:text-white">Add repository</h2>
+                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        Cloned on the first sync, then pulled on every interval.
+                    </p>
+                </div>
+                <button type="button" @click="showAdd = false" title="Close"
+                        class="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200">
+                    {{ <ic.x class="h-4 w-4" /> }}
+                </button>
+            </div>
+            <form method="post" action="/repos" class="mt-5 space-y-4">
+                <div>
+                    <label for="new-url" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Repository URL</label>
+                    <input id="new-url" name="url" type="text" required placeholder="https://github.com/user/repo.git"
+                           class="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:placeholder:text-neutral-500">
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="new-interval" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Interval</label>
+                        <div class="flex items-center gap-2">
+                            <input id="new-interval" name="interval_value" type="number" value="12" min="1" required
+                                   class="w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                            <select name="interval_unit" aria-label="Interval unit"
+                                    class="rounded-lg border border-neutral-300 bg-white px-2.5 py-2.5 text-sm text-neutral-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                                <option value="minutes">minutes</option>
+                                <option value="hours" selected>hours</option>
+                                <option value="days">days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="new-credential" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Credential</label>
+                        <select id="new-credential" name="credential_id"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                            <option value="">No credential</option>
+                            {% for c in creds %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="new-scope" class="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Branches to mirror</label>
+                    <select id="new-scope" name="branch_scope"
+                            class="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+                        <option value="all" selected>All branches</option>
+                        <option value="default">Default branch only</option>
+                    </select>
+                    <p class="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+                        Mirroring all branches also protects every branch against force-pushes.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <div class="ml-auto flex items-center gap-2">
+                        <button type="button" @click="showAdd = false"
+                                class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="inline-flex items-center justify-center rounded-lg btn-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2">
+                            Add repository
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
