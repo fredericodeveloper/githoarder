@@ -12,7 +12,10 @@
 use std::path::Path;
 use std::process::Command;
 
-use git2::{Cred, CredentialType, FetchOptions, Oid, Repository, RemoteCallbacks};
+use git2::{
+    Cred, CredentialType, Direction, FetchOptions, ObjectFormat, Oid, Repository,
+    RepositoryInitOptions, RemoteCallbacks,
+};
 use tokio::sync::broadcast;
 
 use crate::db::{Repo, SyncResult, now_secs};
@@ -264,10 +267,47 @@ fn clone_and_track(
             return error_result(repo, format!("cannot create clone directory: {e}"));
         }
     }
-    let grepo = match Repository::init(path) {
+    let mut grepo = match Repository::init(path) {
         Ok(r) => r,
         Err(e) => return error_result(repo, format!("cannot create clone directory: {e}")),
     };
+
+    // libgit2 refuses to fetch a remote whose object format differs from the
+    // local repo's, so probe the format first and re-init when the remote
+    // uses sha256. The probe connects with the user's credentials so private
+    // repos work too.
+    let object_format = {
+        let mut remote = match grepo.remote_anonymous(&repo.url) {
+            Ok(r) => r,
+            Err(e) => return error_result(repo, format!("clone failed: {e}")),
+        };
+        let mut conn = match remote.connect_auth(
+            Direction::Fetch,
+            Some(credential_callbacks(creds)),
+            None,
+        ) {
+            Ok(c) => c,
+            Err(e) => return error_result(repo, format!("clone failed: {e}")),
+        };
+        match conn.remote().object_format() {
+            Ok(f) => f,
+            Err(e) => return error_result(repo, format!("clone failed: {e}")),
+        }
+    };
+
+    if object_format == ObjectFormat::Sha256 {
+        drop(grepo);
+        if let Err(e) = std::fs::remove_dir_all(path) {
+            return error_result(repo, format!("cannot create clone directory: {e}"));
+        }
+        let mut init_opts = RepositoryInitOptions::new();
+        init_opts.object_format(ObjectFormat::Sha256);
+        grepo = match Repository::init_opts(path, &init_opts) {
+            Ok(r) => r,
+            Err(e) => return error_result(repo, format!("cannot create clone directory: {e}")),
+        };
+    }
+
     let mut remote = match grepo.remote("origin", &repo.url) {
         Ok(r) => r,
         Err(e) => return error_result(repo, format!("clone failed: {e}")),
@@ -301,13 +341,11 @@ fn clone_and_track(
         }
     }
     let remote_ref = format!("refs/remotes/origin/{branch}");
-    let oid = grepo
-        .refname_to_id(&remote_ref)
-        .map(|o| o.to_string())
-        .unwrap_or_default();
+    // Keep the Oid itself: re-parsing the hex string would have to know the
+    // object format (Oid::from_str only accepts sha1).
+    let oid = grepo.refname_to_id(&remote_ref).ok();
     // The checkout git clone would normally perform.
-    if !oid.is_empty() {
-        let oid = Oid::from_str(&oid).expect("oid parsed above");
+    if let Some(oid) = oid {
         if let Err(e) = reset_local(&grepo, path, &branch, oid) {
             return error_result(repo, format!("clone checkout failed: {e}"));
         }
@@ -316,7 +354,7 @@ fn clone_and_track(
         status: "cloned".to_string(),
         error: String::new(),
         branch,
-        remote_oid: oid,
+        remote_oid: oid.map(|o| o.to_string()).unwrap_or_default(),
         backup: String::new(),
     }
 }
